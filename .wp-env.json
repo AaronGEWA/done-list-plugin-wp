@@ -1,5 +1,15 @@
 {
     "plugins": ["."],
     "themes": ["./dl-theme"],
-    "testsEnvironment": false
+    "testsEnvironment": false,
+    "config": {
+        "WP_DEBUG": true,
+        "WP_DEBUG_LOG": "/var/www/html/wp-content/logs/debug.log",
+        "SCRIPT_DEBUG": true,
+        "WP_DEBUG_DISPLAY": true,
+        "WP_PHP_BINARY": "php"
+    },
+    "mappings": {
+    "wp-content/logs": "./logs"
+  }
 }
