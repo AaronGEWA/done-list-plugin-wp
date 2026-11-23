@@ -18,6 +18,7 @@ function done_list_register_type() {
         ),
         'public' => true,
         'show_in_rest' => true,
+        'map_meta_cap' => true,
         'supports' => array( 'title', 'editor', 'author', 'custom-fields'),
     );
 
@@ -50,20 +51,32 @@ function dl_add_date_box() {
 
 function dl_make_date_form( $post ) {
     $dl_date = get_post_meta($post->ID, 'dl_date', true);
-    error_log($dl_date);
+    // If the saved date is not a valid format, dont display it
+    if (!preg_match('/^\d\d\d\d-\d\d-\d\d$/', $dl_date ?? "")) {
+        $dl_date = '';
+    }
     ?>
     <label for="date_field">Abschlussdatum:</label>
-    <input type="date" name="dl_date" id="date_field" value="<?=$dl_date ?? ''?>">
+    <input type="date" name="dl_date" id="date_field" value="<?=$dl_date?>">
     <?php
 }
 
-function dl_save_project_data($post_id, $post) {
+function dl_save_project_data($post_id) {
     //Validate Data
-    if(!empty($_POST['dl_date'])) {
-        update_post_meta($post->ID, 'dl_date', $_POST['dl_date']);
+    if(!empty($_POST['dl_date']) && preg_match('/^\d\d\d\d-\d\d-\d\d$/', $_POST['dl_date'])) {
+        update_post_meta($post_id, 'dl_date', $_POST['dl_date']);
     }
+    else {
+        // Warn User about missing date
+        add_action('admin_notices', 'dl_show_save_error_msg');
+        //remove_action('admin_notices', 'dl_show_save_error_msg');
+    }
+}
+
+function dl_show_save_error_msg(){
+    echo '<div class=notice notice-warning is dismissible><p>Please enter a completion date! Your project could not be saved</p></div>';
 }
 
 add_action('init', 'done_list_register_type');
 add_action('add_meta_boxes', 'dl_add_date_box');
-add_action('save_post', 'dl_save_project_data', 10, 2);
+add_action('save_post', 'dl_save_project_data');
