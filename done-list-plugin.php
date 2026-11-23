@@ -49,19 +49,21 @@ function dl_add_date_box() {
 }
 
 function dl_make_date_form( $post ) {
+    $dl_date = get_post_meta($post->ID, 'dl_date', true);
+    error_log($dl_date);
     ?>
     <label for="date_field">Abschlussdatum:</label>
-    <input type="date" name="dl_date" id="date_field">
+    <input type="date" name="dl_date" id="date_field" value="<?=$dl_date ?? ''?>">
     <?php
 }
 
-function dl_save_project_data($post_id) {
+function dl_save_project_data($post_id, $post) {
     //Validate Data
-    if(defined($_POST['dl_date']) && defined($_POST['dl_status'])) {
-        echo('Echo');
+    if(!empty($_POST['dl_date'])) {
+        update_post_meta($post->ID, 'dl_date', $_POST['dl_date']);
     }
 }
 
 add_action('init', 'done_list_register_type');
 add_action('add_meta_boxes', 'dl_add_date_box');
-add_action('save_post', 'dl_save_project_data');
+add_action('save_post', 'dl_save_project_data', 10, 2);
