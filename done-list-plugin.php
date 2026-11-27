@@ -14,12 +14,16 @@ function done_list_register_type() {
             'name'          => 'Projects',
             'singular_name' => 'Project',
             'add_new'       => 'Add New Project',
-            'add_new_item'  => 'Add New Project'
+            'add_new_item'  => 'Add New Project',
+            'item_updated'  => 'Project updated'
         ),
         'public' => true,
-        'show_in_rest' => true,
+        'show_in_rest' => false,
         'map_meta_cap' => true,
         'supports' => array( 'title', 'editor', 'author', 'custom-fields'),
+        'template' => array(
+            array('core/paragraph', array('placeholder' => 'Beschreibung...'))
+        )
     );
 
     register_post_type( 'dl_project', $args);
@@ -37,6 +41,8 @@ function done_list_register_type() {
         'show_in_rest'  => true
     );
     register_taxonomy('dl_status', 'dl_project', $args);
+
+
 }
 
 function dl_add_date_box() {
@@ -47,14 +53,15 @@ function dl_add_date_box() {
         'dl_make_date_form',
         $screen
     );
+    // Remove the default meta box
+    remove_meta_box('postcustom', 'dl_project', 'normal');
 }
 
 function dl_make_date_form( $post ) {
     $dl_date = get_post_meta($post->ID, 'dl_date', true);
     if ($dl_date === 'missing') {
         //Warn the user that the date is missing
-        echo '<div style="color:red;"><p>Your project is missing a completion date!</p><p>Projects with no date are not displayed in the overview!</p></div>';
-        error_log('warned about date');
+        echo '<div style="color:red;"><p>Your project is missing a completion date and was not published</p></div>';
     }
     // If the saved date is not a valid format, dont display it
     if (!preg_match('/^\d\d\d\d-\d\d-\d\d$/', $dl_date ?? "")) {
@@ -68,32 +75,46 @@ function dl_make_date_form( $post ) {
 function dl_save_project_data($post_data, $post_array) {
     // Only do the check on actual saves
     if ((defined('REST_REQUEST') && REST_REQUEST)) {
-        //error_log('rest request');
-        //error_log(http_build_query($_POST, '', ' --- '));
         return $post_data;
     }
     //Only published projects are checked
-    error_log('ID ' . $post_array['ID']);
     if ($post_array['post_type'] === 'dl_project' && $post_array['post_status'] === 'publish'){
         //Validate Data
         if(!empty($post_array['dl_date']) && preg_match('/^\d\d\d\d-\d\d-\d\d$/', $post_array['dl_date'])) {
             update_post_meta($post_array['ID'], 'dl_date', $post_array['dl_date']);
         }
         else {
-            //Set the date value as missing, unless a date already exists!
+            //Set the date value as missing, unless a date already exists, revert to draft
             add_post_meta($post_array['ID'], 'dl_date', 'missing', true);
-            error_log('tried to set date as missing');
+            $post_data['post_status'] = 'draft';
+            wp_admin_notice('Project is missing a completion date!');
         }
     }
     return $post_data;
 }
 
-function dl_enqueue_custom_update_notice() {
-    $post_type = get_the_ID();
-    error_log($post_type);
+function dl_warn_missing_date(){
+    if (get_current_screen()->id === 'dl_project') {
+        $ID = get_the_ID();
+        if (get_post_meta($ID, 'dl_date', true) === 'missing'){
+            ?>
+            <div class="notice notice-error is-dismissible">
+                <p>Project is missing a completion date!</p>
+            </div>
+            <?php
+        }
+    }
 }
+
+function dl_stop_bulk_edit($actions){
+    unset($actions['edit']);
+    return $actions;
+}
+
+
 
 add_action('init', 'done_list_register_type');
 add_action('add_meta_boxes', 'dl_add_date_box');
 add_filter('wp_insert_post_data', 'dl_save_project_data', 10, 2);
-add_action('enqueue_block_editor_assets', 'dl_enqueue_custom_update_notice');
+add_action('admin_notices', 'dl_warn_missing_date');
+add_filter('bulk_actions-edit-dl_project', 'dl_stop_bulk_edit', 11);
