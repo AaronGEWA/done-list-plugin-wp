@@ -42,7 +42,10 @@ function done_list_register_type() {
     );
     register_taxonomy('dl_status', 'dl_project', $args);
 
-
+    register_block_template('done-list-plugin-wp//dl_project_overview', [
+        'title' => 'Overview',
+        'content' => dl_get_template_content('dl_project_overview.php')
+    ]);
 }
 
 function dl_add_date_box() {
@@ -111,7 +114,11 @@ function dl_stop_bulk_edit($actions){
     return $actions;
 }
 
-
+function dl_get_template_content($template){
+    ob_start();
+    include __DIR__ . "/templates/{$template}";
+    return ob_get_clean();
+}
 
 add_action('init', 'done_list_register_type');
 add_action('add_meta_boxes', 'dl_add_date_box');
