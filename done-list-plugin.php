@@ -95,7 +95,7 @@ function dl_make_status_form( $post ){
         $term = implode('', $term);
     }
     //Create a dropdown menu with a placeholder option for new projects
-    echo '<select name="dl_status" id="dl_status" >';
+    echo '<select name="dl_status" id="dl_status" required>';
     if(!in_array($term, $all_terms) || $term === 'no status'){
         echo ('<option value="" disabled selected hidden>Current state</option>');
     }

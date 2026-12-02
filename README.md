@@ -18,3 +18,6 @@
     - Einträge filtern + sortieren
 - json Export Funktion einbauen
 - Absicherung prüfen, ausbauen, angreifen
+
+#### Beobachtungen:
+- Die Übersichts Template löst im Page Warnungen aus, wenn sie nicht mindestens einmal im Site Editor geöffnet und gespeichert wurde.
