@@ -150,7 +150,7 @@ function dl_warn_missing_data(){
         }
         $term = wp_get_post_terms($ID, 'dl_status', array('fields' => 'names'));
         if (count($term) <= 1) {
-            if ((count($term)<1) || (implode('', $term) === 'no status')) {
+            if ((implode('', $term) === 'no status')) {
                 ?>
                 <div class="notice notice-error is-dismissible">
                     <p>Project is missing a status!</p>
