@@ -96,13 +96,15 @@ function dl_make_status_form( $post ){
     }
     //Create a dropdown menu with a placeholder option for new projects
     echo '<select name="dl_status" id="dl_status" >';
-    if(!in_array($term, $all_terms)){
+    if(!in_array($term, $all_terms) || $term === 'no status'){
         echo ('<option value="" disabled selected hidden>Current state</option>');
     }
     foreach ($all_terms as $single_term) {
-        ?>
-        <option value="<?=esc_attr($single_term)?>" <?= ($single_term === $term) ? 'selected' : '' ?>><?=esc_attr($single_term)?></option>
-        <?php
+        if ($single_term !== 'no status'){
+            ?>
+            <option value="<?=esc_attr($single_term)?>" <?= ($single_term === $term) ? 'selected' : '' ?>><?=esc_attr($single_term)?></option>
+            <?php
+        }
     }
     echo '</select>';
 }
