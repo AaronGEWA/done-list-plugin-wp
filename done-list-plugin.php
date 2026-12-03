@@ -167,9 +167,32 @@ function dl_warn_missing_data(){
     }
 }
 
-function dl_stop_bulk_edit($actions){
+function dl_change_bulk_actions($actions){
     unset($actions['edit']);
+    $actions['dl_export_json'] = 'Export as json';
     return $actions;
+}
+
+function dl_bulk_action_handler($redirect, $doaction, $project_ids) {
+    $redirect = remove_query_arg(
+        array('bulk_export_json'),
+        $redirect
+    );
+
+    if ($doaction === 'dl_export_json') {
+        $export = '{"exported_at": "' . date("Y-m-d") . '", "entries": [';
+        foreach($project_ids as $project_id){
+            $project = get_post($project_id, 'ARRAY_A');
+            if($project['post_status'] !== 'publish') {
+                //Only allow exporting published projects
+                continue;
+            }
+            $export .= '{"id": ' . (int) $project_id . ', "title": "';
+            $export .= json_encode($project['post_title']) . '", "description": "' . json_encode($project['post_content']) . '", "date_completed": "';
+        }
+        error_log($export);
+    }
+    return $redirect;
 }
 
 function dl_get_template_content($template){
@@ -182,4 +205,5 @@ add_action('init', 'done_list_register_type');
 add_action('add_meta_boxes', 'dl_add_meta_boxes');
 add_filter('wp_insert_post_data', 'dl_save_project_data', 10, 2);
 add_action('admin_notices', 'dl_warn_missing_data');
-add_filter('bulk_actions-edit-dl_project', 'dl_stop_bulk_edit', 11);
+add_filter('bulk_actions-edit-dl_project', 'dl_change_bulk_actions', 11);
+add_filter('handle_bulk_actions-edit-dl_project', 'dl_bulk_action_handler', 10, 3);

@@ -17,6 +17,8 @@
     - Ausgaben escapen
     - Einträge filtern + sortieren
 - json Export Funktion einbauen
+    - Nutze Bulk Actions.
+    - Kann der Download button in einer Admin notice plaziert werden?
 - Absicherung prüfen, ausbauen, angreifen
 
 #### Beobachtungen:
